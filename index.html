@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0e1320" />
+  <title>FitPulse Pro | Advanced Fitness Platform</title>
+  <meta name="description" content="Professional fitness web app with smart planning, calculators, offline support, and analytics." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <nav class="nav">
+      <h1>FitPulse Pro</h1>
+      <button id="themeToggle" class="ghost-btn">Toggle Theme</button>
+    </nav>
+    <div class="hero-content glass">
+      <div>
+        <p class="tag">Elite Fitness Experience</p>
+        <h2>Transform your body with data-driven training.</h2>
+        <p>Track workouts, monitor nutrition, improve hydration, and visualize performance in one professional dashboard.</p>
+        <button id="startPlanBtn" class="primary-btn">Generate My Plan</button>
+      </div>
+      <img src="hero.svg" alt="Athlete training silhouette" />
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="grid stats-grid">
+      <article class="card"><h3>Today Calories Goal</h3><p id="calorieGoal">2200 kcal</p></article>
+      <article class="card"><h3>Workout Streak</h3><p id="streakCounter">0 days</p></article>
+      <article class="card"><h3>Water Intake</h3><p id="waterCounter">0 / 8 glasses</p></article>
+      <article class="card"><h3>Total Visits</h3><p id="visitorCount">-</p></article>
+    </section>
+
+    <section class="grid two-col">
+      <article class="card">
+        <h3>Smart Workout Planner</h3>
+        <form id="planForm" class="stack">
+          <label>Goal
+            <select id="goal" required>
+              <option value="Fat Loss">Fat Loss</option>
+              <option value="Muscle Gain">Muscle Gain</option>
+              <option value="Athletic Performance">Athletic Performance</option>
+            </select>
+          </label>
+          <label>Training Days / Week
+            <input id="days" type="number" min="2" max="7" value="4" required />
+          </label>
+          <label>Experience
+            <select id="level" required>
+              <option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+            </select>
+          </label>
+          <button class="primary-btn" type="submit">Build Plan</button>
+        </form>
+        <ul id="planOutput" class="result-list"></ul>
+      </article>
+
+      <article class="card">
+        <h3>Body Calculators</h3>
+        <div class="tabs">
+          <button class="tab active" data-tab="bmi">BMI</button>
+          <button class="tab" data-tab="calories">Calories</button>
+        </div>
+        <form id="bmiForm" class="stack tab-panel active">
+          <label>Height (cm)<input type="number" id="height" required /></label>
+          <label>Weight (kg)<input type="number" id="weight" required /></label>
+          <button class="secondary-btn" type="submit">Calculate BMI</button>
+          <p id="bmiResult" class="result"></p>
+        </form>
+        <form id="calorieForm" class="stack tab-panel">
+          <label>Age<input type="number" id="age" required /></label>
+          <label>Gender
+            <select id="gender"><option value="male">Male</option><option value="female">Female</option></select>
+          </label>
+          <label>Height (cm)<input type="number" id="calHeight" required /></label>
+          <label>Weight (kg)<input type="number" id="calWeight" required /></label>
+          <button class="secondary-btn" type="submit">Estimate Calories</button>
+          <p id="calorieResult" class="result"></p>
+        </form>
+      </article>
+    </section>
+
+    <section class="grid two-col">
+      <article class="card">
+        <h3>Hydration & Habit Tracker</h3>
+        <div class="habit-row">
+          <button id="drinkBtn" class="primary-btn">+1 Glass</button>
+          <button id="resetWaterBtn" class="ghost-btn">Reset</button>
+        </div>
+        <div class="habit-row">
+          <label><input type="checkbox" class="habit" value="Morning Stretch" /> Morning Stretch</label>
+          <label><input type="checkbox" class="habit" value="Protein Intake" /> Protein Intake</label>
+          <label><input type="checkbox" class="habit" value="Sleep 8h" /> Sleep 8h</label>
+        </div>
+      </article>
+      <article class="card"><h3>Performance Visualization</h3><canvas id="progressChart" width="400" height="220"></canvas></article>
+    </section>
+
+    <section class="card">
+      <h3>Analytics Dashboard (GitHub Pages Compatible)</h3>
+      <p>Total visits use a hosted counter; user type is detected from device/browser and interaction events are tracked client-side.</p>
+      <div class="grid analytics-grid">
+        <div><h4>Unique Visitor (This Device)</h4><p id="uniqueVisitors">-</p></div>
+        <div><h4>Device Breakdown (This Device)</h4><ul id="deviceBreakdown"></ul></div>
+        <div><h4>Top Interactions (This Device)</h4><ul id="interactionBreakdown"></ul></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>PWA + Offline-ready. Works on GitHub Pages without local server.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+{
+  "note": "Static schema seed for optional external analytics endpoint.",
+  "fields": ["eventType", "metadata", "createdAt", "userAgent"]
+}
