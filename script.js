@@ -4,9 +4,36 @@ const state = {
   theme: localStorage.getItem('theme') || 'dark'
 };
 
+const meals = {
+  'Fat Loss': [
+    { title: 'Breakfast', body: 'Oats + berries + whey protein + almonds' },
+    { title: 'Lunch', body: 'Grilled chicken + quinoa + mixed greens' },
+    { title: 'Dinner', body: 'Salmon + steamed vegetables + avocado salad' }
+  ],
+  'Muscle Gain': [
+    { title: 'Breakfast', body: 'Egg omelette + whole-grain toast + banana' },
+    { title: 'Lunch', body: 'Rice + lean beef + sweet potato + yogurt' },
+    { title: 'Dinner', body: 'Pasta + chicken breast + olive oil salad' }
+  ],
+  'Athletic Performance': [
+    { title: 'Breakfast', body: 'Greek yogurt + granola + fruit + seeds' },
+    { title: 'Lunch', body: 'Brown rice + fish + vegetable bowl' },
+    { title: 'Dinner', body: 'Lentils + paneer/tofu + whole-grain wrap' }
+  ]
+};
+
+const advice = [
+  'Eat protein in every meal',
+  'Hydrate every 2-3 hours',
+  'Pre-workout meal: carb + protein',
+  'Sleep 7-9 hours for recovery',
+  'Keep 80% clean whole foods'
+];
+
 const el = {
   waterCounter: document.getElementById('waterCounter'),
   streakCounter: document.getElementById('streakCounter'),
+  calorieGoal: document.getElementById('calorieGoal'),
   drinkBtn: document.getElementById('drinkBtn'),
   resetWaterBtn: document.getElementById('resetWaterBtn'),
   themeToggle: document.getElementById('themeToggle'),
@@ -16,175 +43,147 @@ const el = {
   calorieResult: document.getElementById('calorieResult'),
   planForm: document.getElementById('planForm'),
   planOutput: document.getElementById('planOutput'),
-  visitorCount: document.getElementById('visitorCount'),
-  uniqueVisitors: document.getElementById('uniqueVisitors'),
-  deviceBreakdown: document.getElementById('deviceBreakdown'),
-  interactionBreakdown: document.getElementById('interactionBreakdown')
+  startPlanBtn: document.getElementById('startPlanBtn'),
+  adviceChips: document.getElementById('adviceChips'),
+  mealGrid: document.getElementById('mealGrid'),
+  installBtn: document.getElementById('installBtn'),
+  coachMessage: document.getElementById('coachMessage')
 };
 
-const storage = {
-  deviceCounts: JSON.parse(localStorage.getItem('deviceCounts') || '{}'),
-  interactions: JSON.parse(localStorage.getItem('interactions') || '{}')
-};
-
-const COUNTER_NAMESPACE = `fitpulse_${location.hostname.replace(/[^a-z0-9]/gi, '_')}`;
-const COUNTER_KEY = 'visits';
-const OPTIONAL_ANALYTICS_ENDPOINT = window.FITPULSE_ANALYTICS_ENDPOINT || '';
+let deferredPrompt;
 
 function setTheme() {
   document.body.classList.toggle('light', state.theme === 'light');
 }
 
 function updateCounters() {
-  el.waterCounter.textContent = `${state.water} / 8 glasses`;
-  el.streakCounter.textContent = `${state.streak} days`;
+  el.waterCounter.textContent = `${state.water}/8`;
+  el.streakCounter.textContent = `${state.streak}`;
 }
 
-function detectBrowser() {
-  const ua = navigator.userAgent;
-  if (ua.includes('Edg')) return 'Edge';
-  if (ua.includes('Chrome')) return 'Chrome';
-  if (ua.includes('Firefox')) return 'Firefox';
-  if (ua.includes('Safari')) return 'Safari';
-  return 'Other';
-}
-
-function detectDeviceType() {
-  if (/Mobi|Android/i.test(navigator.userAgent)) return 'mobile';
-  if (/iPad|Tablet/i.test(navigator.userAgent)) return 'tablet';
-  return 'desktop';
-}
-
-async function incrementGlobalVisitCounter() {
-  try {
-    const url = `https://api.countapi.xyz/hit/${COUNTER_NAMESPACE}/${COUNTER_KEY}`;
-    const response = await fetch(url, { cache: 'no-store' });
-    const data = await response.json();
-    el.visitorCount.textContent = data.value ?? 'N/A';
-  } catch {
-    const local = Number(localStorage.getItem('offlineVisitCount') || '0') + 1;
-    localStorage.setItem('offlineVisitCount', String(local));
-    el.visitorCount.textContent = `${local} (offline local)`;
-  }
-}
-
-function trackDevice() {
-  const device = detectDeviceType();
-  storage.deviceCounts[device] = (storage.deviceCounts[device] || 0) + 1;
-  localStorage.setItem('deviceCounts', JSON.stringify(storage.deviceCounts));
-
-  el.deviceBreakdown.innerHTML = '';
-  Object.entries(storage.deviceCounts).forEach(([type, count]) => {
-    const li = document.createElement('li');
-    li.textContent = `${type}: ${count}`;
-    el.deviceBreakdown.appendChild(li);
-  });
-
-  const uniqueKey = `${device}-${detectBrowser()}-${navigator.language}`;
-  if (!localStorage.getItem('visitorFingerprint')) {
-    localStorage.setItem('visitorFingerprint', uniqueKey);
-  }
-  el.uniqueVisitors.textContent = localStorage.getItem('visitorFingerprint') ? '1' : '0';
-
-  sendOptionalServerAnalytics('visit', {
-    device,
-    browser: detectBrowser(),
-    language: navigator.language,
-    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
-  });
-}
-
-function registerInteraction(eventType, metadata = {}) {
-  storage.interactions[eventType] = (storage.interactions[eventType] || 0) + 1;
-  localStorage.setItem('interactions', JSON.stringify(storage.interactions));
-  renderInteractionBreakdown();
-  sendOptionalServerAnalytics(eventType, metadata);
-}
-
-function renderInteractionBreakdown() {
-  el.interactionBreakdown.innerHTML = '';
-  Object.entries(storage.interactions).forEach(([name, count]) => {
-    const li = document.createElement('li');
-    li.textContent = `${name}: ${count}`;
-    el.interactionBreakdown.appendChild(li);
-  });
-}
-
-function sendOptionalServerAnalytics(eventType, metadata = {}) {
-  if (!OPTIONAL_ANALYTICS_ENDPOINT) return;
-  const payload = {
-    eventType,
-    metadata,
-    createdAt: new Date().toISOString(),
-    userAgent: navigator.userAgent
-  };
-
-  if (navigator.sendBeacon) {
-    navigator.sendBeacon(OPTIONAL_ANALYTICS_ENDPOINT, JSON.stringify(payload));
-    return;
-  }
-
-  fetch(OPTIONAL_ANALYTICS_ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-    keepalive: true
-  }).catch(() => {});
+function trackEvent(name) {
+  const key = `evt_${name}`;
+  const count = Number(localStorage.getItem(key) || 0) + 1;
+  localStorage.setItem(key, String(count));
 }
 
 function drawProgressChart() {
   const canvas = document.getElementById('progressChart');
   const ctx = canvas.getContext('2d');
-  const points = [40, 52, 49, 58, 62, 71, 80];
+  const values = [42, 55, 53, 61, 67, 74, 83];
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = '#65b4ff';
-  ctx.lineWidth = 3;
+
+  const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+  gradient.addColorStop(0, '#5ab6ff');
+  gradient.addColorStop(1, '#8163ff');
+
+  ctx.strokeStyle = 'rgba(255,255,255,.15)';
+  for (let y = 40; y <= 220; y += 45) {
+    ctx.beginPath();
+    ctx.moveTo(24, y);
+    ctx.lineTo(canvas.width - 24, y);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = gradient;
+  ctx.lineWidth = 4;
   ctx.beginPath();
 
-  points.forEach((value, index) => {
-    const x = 30 + index * 55;
-    const y = 200 - value * 2;
-    if (index === 0) ctx.moveTo(x, y);
+  values.forEach((v, i) => {
+    const x = 30 + i * 65;
+    const y = 230 - v * 2.1;
+    if (i === 0) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
   });
 
   ctx.stroke();
-  ctx.fillStyle = '#aab6d3';
-  points.forEach((value, index) => {
-    const x = 30 + index * 55;
-    const y = 200 - value * 2;
+
+  values.forEach((v, i) => {
+    const x = 30 + i * 65;
+    const y = 230 - v * 2.1;
     ctx.beginPath();
-    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#9fd1ff';
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
     ctx.fill();
   });
+}
+
+function populateAdvice() {
+  el.adviceChips.innerHTML = advice.map((item) => `<span>${item}</span>`).join('');
+}
+
+function renderMeals(goal = 'Fat Loss') {
+  const plan = meals[goal] || meals['Fat Loss'];
+  el.mealGrid.innerHTML = plan.map((meal) => `
+    <div class="meal">
+      <h4>${meal.title}</h4>
+      <p>${meal.body}</p>
+    </div>
+  `).join('');
 }
 
 function switchTabs() {
   document.querySelectorAll('.tab').forEach((tab) => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
-      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach((panel) => panel.classList.remove('active'));
       tab.classList.add('active');
       document.getElementById(`${tab.dataset.tab}Form`).classList.add('active');
-      registerInteraction(`tab_${tab.dataset.tab}`);
+      trackEvent(`tab_${tab.dataset.tab}`);
     });
   });
 }
 
+function revealOnScroll() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) entry.target.classList.add('show');
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.reveal').forEach((item) => observer.observe(item));
+}
+
+function wirePwaInstall() {
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredPrompt = event;
+    el.installBtn.style.display = 'inline-flex';
+  });
+
+  el.installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    el.installBtn.style.display = 'none';
+  });
+
+  window.addEventListener('appinstalled', () => {
+    el.installBtn.style.display = 'none';
+  });
+}
+
 function wireEvents() {
+  el.themeToggle.addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', state.theme);
+    setTheme();
+    trackEvent('theme_toggle');
+  });
+
   el.drinkBtn.addEventListener('click', () => {
     state.water = Math.min(8, state.water + 1);
     localStorage.setItem('water', String(state.water));
     updateCounters();
-    registerInteraction('water_plus');
+    trackEvent('water_plus');
   });
 
   el.resetWaterBtn.addEventListener('click', () => {
     state.water = 0;
     localStorage.setItem('water', '0');
     updateCounters();
-    registerInteraction('water_reset');
   });
 
   document.querySelectorAll('.habit').forEach((checkbox) => {
@@ -194,15 +193,8 @@ function wireEvents() {
         localStorage.setItem('streak', String(state.streak));
         updateCounters();
       }
-      registerInteraction('habit_toggle', { habit: checkbox.value });
+      trackEvent('habit_toggle');
     });
-  });
-
-  el.themeToggle.addEventListener('click', () => {
-    state.theme = state.theme === 'dark' ? 'light' : 'dark';
-    localStorage.setItem('theme', state.theme);
-    setTheme();
-    registerInteraction('theme_toggle', { theme: state.theme });
   });
 
   el.planForm.addEventListener('submit', (event) => {
@@ -212,10 +204,10 @@ function wireEvents() {
     const level = document.getElementById('level').value;
 
     const split = goal === 'Muscle Gain'
-      ? ['Push Strength', 'Pull Hypertrophy', 'Leg Power', 'Core + Mobility']
+      ? ['Push Strength', 'Pull Hypertrophy', 'Leg Power', 'Core + Mobility', 'Conditioning']
       : goal === 'Fat Loss'
-        ? ['HIIT + Core', 'Upper Body Circuit', 'Lower Body Circuit', 'Steady Cardio']
-        : ['Speed Drills', 'Power Lifts', 'Plyometrics', 'Recovery Conditioning'];
+        ? ['HIIT + Core', 'Upper Body Circuit', 'Lower Body Circuit', 'Steady Cardio', 'Mobility Burn']
+        : ['Speed Drills', 'Power Lifts', 'Plyometrics', 'Recovery Conditioning', 'Sport Simulation'];
 
     el.planOutput.innerHTML = '';
     split.slice(0, days).forEach((day, idx) => {
@@ -224,7 +216,9 @@ function wireEvents() {
       el.planOutput.appendChild(li);
     });
 
-    registerInteraction('plan_generated', { goal, days, level });
+    renderMeals(goal);
+    el.coachMessage.textContent = `Coach Tip: For ${goal}, track weekly weight, sleep quality, and progressive overload.`;
+    trackEvent('plan_generated');
   });
 
   el.bmiForm.addEventListener('submit', (event) => {
@@ -232,8 +226,10 @@ function wireEvents() {
     const h = Number(document.getElementById('height').value) / 100;
     const w = Number(document.getElementById('weight').value);
     const bmi = w / (h * h);
-    el.bmiResult.textContent = `BMI: ${bmi.toFixed(1)} (${bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Normal' : bmi < 30 ? 'Overweight' : 'Obese'})`;
-    registerInteraction('bmi_calc', { bmi: bmi.toFixed(1) });
+
+    const label = bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Normal' : bmi < 30 ? 'Overweight' : 'Obese';
+    el.bmiResult.textContent = `BMI: ${bmi.toFixed(1)} (${label})`;
+    trackEvent('bmi_calc');
   });
 
   el.calorieForm.addEventListener('submit', (event) => {
@@ -248,32 +244,32 @@ function wireEvents() {
       : 10 * weight + 6.25 * height - 5 * age - 161;
 
     const calories = Math.round(bmr * 1.55);
-    document.getElementById('calorieGoal').textContent = `${calories} kcal`;
-    el.calorieResult.textContent = `Estimated maintenance calories: ${calories} kcal/day`;
-    registerInteraction('calorie_calc', { calories });
+    el.calorieGoal.textContent = calories;
+    el.calorieResult.textContent = `Maintenance calories: ~${calories} kcal/day`;
+    trackEvent('calorie_calc');
   });
 
-  document.getElementById('startPlanBtn').addEventListener('click', () => {
-    document.getElementById('planForm').scrollIntoView({ behavior: 'smooth' });
-    registerInteraction('cta_start_plan');
+  el.startPlanBtn.addEventListener('click', () => {
+    document.getElementById('planner').scrollIntoView({ behavior: 'smooth' });
   });
 }
 
 function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 }
 
-async function init() {
+function init() {
   setTheme();
   updateCounters();
-  wireEvents();
-  switchTabs();
+  populateAdvice();
+  renderMeals();
   drawProgressChart();
-  renderInteractionBreakdown();
-  trackDevice();
-  await incrementGlobalVisitCounter();
+  switchTabs();
+  revealOnScroll();
+  wirePwaInstall();
+  wireEvents();
   registerServiceWorker();
 }
 

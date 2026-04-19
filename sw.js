@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fitpulse-cache-v1';
+const CACHE_NAME = 'fitpulse-cache-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -6,9 +6,12 @@ const ASSETS = [
   './script.js',
   './manifest.webmanifest',
   './hero.svg',
+  './man-workout.svg',
+  './woman-workout.svg',
+  './healthy-food.svg',
+  './coach.svg',
   './icon-192.svg',
-  './icon-512.svg',
-  './analytics.json'
+  './icon-512.svg'
 ];
 
 self.addEventListener('install', (event) => {
@@ -18,7 +21,7 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+    caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
   );
   self.clients.claim();
 });
@@ -31,8 +34,8 @@ self.addEventListener('fetch', (event) => {
       if (cached) return cached;
       return fetch(event.request)
         .then((response) => {
-          const cloned = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, cloned));
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           return response;
         })
         .catch(() => caches.match('./index.html'));

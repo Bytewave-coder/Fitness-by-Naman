@@ -3,116 +3,154 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0e1320" />
-  <title>FitPulse Pro | Advanced Fitness Platform</title>
-  <meta name="description" content="Professional fitness web app with smart planning, calculators, offline support, and analytics." />
+  <meta name="theme-color" content="#0b1020" />
+  <title>FitPulse Pro | Elite Fitness Experience</title>
+  <meta name="description" content="Advanced fitness PWA with workouts, diet plans, transformations, and premium UX." />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon-192.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Material+Symbols+Rounded:FILL@1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="hero">
-    <nav class="nav">
-      <h1>FitPulse Pro</h1>
-      <button id="themeToggle" class="ghost-btn">Toggle Theme</button>
-    </nav>
-    <div class="hero-content glass">
-      <div>
-        <p class="tag">Elite Fitness Experience</p>
-        <h2>Transform your body with data-driven training.</h2>
-        <p>Track workouts, monitor nutrition, improve hydration, and visualize performance in one professional dashboard.</p>
-        <button id="startPlanBtn" class="primary-btn">Generate My Plan</button>
+  <div class="bg-glow glow-1"></div>
+  <div class="bg-glow glow-2"></div>
+
+  <header class="hero" id="top">
+    <nav class="nav glass" aria-label="Main navigation">
+      <a class="brand" href="#top"><span class="material-symbols-rounded">monitor_heart</span> FitPulse Pro</a>
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" title="Toggle theme"><span class="material-symbols-rounded">contrast</span></button>
+        <button id="installBtn" class="pill-btn"><span class="material-symbols-rounded">download</span> Install App</button>
       </div>
-      <img src="hero.svg" alt="Athlete training silhouette" />
-    </div>
+    </nav>
+
+    <section class="hero-grid">
+      <article class="glass intro reveal">
+        <p class="tag">Premium AI-Style Fitness Coach</p>
+        <h1>Build Muscle. Burn Fat. Eat Better. Stay Consistent.</h1>
+        <p class="muted">Now with rich workout visuals, nutrition guides, and smooth animated UX built for mobile-first performance.</p>
+        <div class="hero-cta">
+          <button id="startPlanBtn" class="primary-btn"><span class="material-symbols-rounded">bolt</span> Generate Plan</button>
+          <a href="#diet" class="ghost-btn"><span class="material-symbols-rounded">restaurant</span> Diet Guide</a>
+        </div>
+        <div class="stat-row">
+          <div><strong id="calorieGoal">2200</strong><span>Daily kcal</span></div>
+          <div><strong id="streakCounter">0</strong><span>Streak Days</span></div>
+          <div><strong id="waterCounter">0/8</strong><span>Hydration</span></div>
+        </div>
+      </article>
+
+      <article class="hero-visual reveal">
+        <img src="hero.svg" alt="Athletic hero visual" loading="eager" />
+      </article>
+    </section>
   </header>
 
   <main class="container">
-    <section class="grid stats-grid">
-      <article class="card"><h3>Today Calories Goal</h3><p id="calorieGoal">2200 kcal</p></article>
-      <article class="card"><h3>Workout Streak</h3><p id="streakCounter">0 days</p></article>
-      <article class="card"><h3>Water Intake</h3><p id="waterCounter">0 / 8 glasses</p></article>
-      <article class="card"><h3>Total Visits</h3><p id="visitorCount">-</p></article>
-    </section>
-
-    <section class="grid two-col">
-      <article class="card">
-        <h3>Smart Workout Planner</h3>
-        <form id="planForm" class="stack">
-          <label>Goal
-            <select id="goal" required>
-              <option value="Fat Loss">Fat Loss</option>
-              <option value="Muscle Gain">Muscle Gain</option>
-              <option value="Athletic Performance">Athletic Performance</option>
-            </select>
-          </label>
-          <label>Training Days / Week
-            <input id="days" type="number" min="2" max="7" value="4" required />
-          </label>
-          <label>Experience
-            <select id="level" required>
-              <option>Beginner</option><option>Intermediate</option><option>Advanced</option>
-            </select>
-          </label>
-          <button class="primary-btn" type="submit">Build Plan</button>
-        </form>
-        <ul id="planOutput" class="result-list"></ul>
-      </article>
-
-      <article class="card">
-        <h3>Body Calculators</h3>
-        <div class="tabs">
-          <button class="tab active" data-tab="bmi">BMI</button>
-          <button class="tab" data-tab="calories">Calories</button>
-        </div>
-        <form id="bmiForm" class="stack tab-panel active">
-          <label>Height (cm)<input type="number" id="height" required /></label>
-          <label>Weight (kg)<input type="number" id="weight" required /></label>
-          <button class="secondary-btn" type="submit">Calculate BMI</button>
-          <p id="bmiResult" class="result"></p>
-        </form>
-        <form id="calorieForm" class="stack tab-panel">
-          <label>Age<input type="number" id="age" required /></label>
-          <label>Gender
-            <select id="gender"><option value="male">Male</option><option value="female">Female</option></select>
-          </label>
-          <label>Height (cm)<input type="number" id="calHeight" required /></label>
-          <label>Weight (kg)<input type="number" id="calWeight" required /></label>
-          <button class="secondary-btn" type="submit">Estimate Calories</button>
-          <p id="calorieResult" class="result"></p>
-        </form>
-      </article>
-    </section>
-
-    <section class="grid two-col">
-      <article class="card">
-        <h3>Hydration & Habit Tracker</h3>
-        <div class="habit-row">
-          <button id="drinkBtn" class="primary-btn">+1 Glass</button>
-          <button id="resetWaterBtn" class="ghost-btn">Reset</button>
-        </div>
-        <div class="habit-row">
-          <label><input type="checkbox" class="habit" value="Morning Stretch" /> Morning Stretch</label>
-          <label><input type="checkbox" class="habit" value="Protein Intake" /> Protein Intake</label>
-          <label><input type="checkbox" class="habit" value="Sleep 8h" /> Sleep 8h</label>
-        </div>
-      </article>
-      <article class="card"><h3>Performance Visualization</h3><canvas id="progressChart" width="400" height="220"></canvas></article>
-    </section>
-
-    <section class="card">
-      <h3>Analytics Dashboard (GitHub Pages Compatible)</h3>
-      <p>Total visits use a hosted counter; user type is detected from device/browser and interaction events are tracked client-side.</p>
-      <div class="grid analytics-grid">
-        <div><h4>Unique Visitor (This Device)</h4><p id="uniqueVisitors">-</p></div>
-        <div><h4>Device Breakdown (This Device)</h4><ul id="deviceBreakdown"></ul></div>
-        <div><h4>Top Interactions (This Device)</h4><ul id="interactionBreakdown"></ul></div>
+    <section class="section reveal" id="gallery">
+      <div class="section-head">
+        <h2><span class="material-symbols-rounded">photo_library</span> Fitness & Nutrition Visual Hub</h2>
+        <p class="muted">Workout inspiration with men/women exercise visuals and healthy food references.</p>
       </div>
+      <div class="media-grid">
+        <figure class="media-card"><img src="man-workout.svg" alt="Man performing strength exercise" /><figcaption>Strength Session (Men)</figcaption></figure>
+        <figure class="media-card"><img src="woman-workout.svg" alt="Woman doing yoga workout" /><figcaption>Mobility & Yoga (Women)</figcaption></figure>
+        <figure class="media-card"><img src="healthy-food.svg" alt="Healthy protein rich food bowl" /><figcaption>High-Protein Diet Meal</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="section reveal" id="planner">
+      <div class="grid-two">
+        <article class="card">
+          <h3><span class="material-symbols-rounded">fitness_center</span> Smart Workout Planner</h3>
+          <form id="planForm" class="stack">
+            <label>Goal
+              <select id="goal" required>
+                <option value="Fat Loss">Fat Loss</option>
+                <option value="Muscle Gain">Muscle Gain</option>
+                <option value="Athletic Performance">Athletic Performance</option>
+              </select>
+            </label>
+            <label>Training Days / Week<input id="days" type="number" min="2" max="7" value="5" required /></label>
+            <label>Experience
+              <select id="level" required>
+                <option>Beginner</option><option selected>Intermediate</option><option>Advanced</option>
+              </select>
+            </label>
+            <button class="primary-btn" type="submit"><span class="material-symbols-rounded">auto_awesome</span> Build Plan</button>
+          </form>
+          <ul id="planOutput" class="result-list"></ul>
+        </article>
+
+        <article class="card">
+          <h3><span class="material-symbols-rounded">monitor_weight</span> Body Calculators</h3>
+          <div class="tabs">
+            <button class="tab active" data-tab="bmi">BMI</button>
+            <button class="tab" data-tab="calories">Calories</button>
+          </div>
+          <form id="bmiForm" class="stack tab-panel active">
+            <label>Height (cm)<input type="number" id="height" min="100" max="260" required /></label>
+            <label>Weight (kg)<input type="number" id="weight" min="30" max="300" required /></label>
+            <button class="secondary-btn" type="submit">Calculate BMI</button>
+            <p id="bmiResult" class="result"></p>
+          </form>
+          <form id="calorieForm" class="stack tab-panel">
+            <label>Age<input type="number" id="age" min="14" max="90" required /></label>
+            <label>Gender<select id="gender"><option value="male">Male</option><option value="female">Female</option></select></label>
+            <label>Height (cm)<input type="number" id="calHeight" min="100" max="260" required /></label>
+            <label>Weight (kg)<input type="number" id="calWeight" min="30" max="300" required /></label>
+            <button class="secondary-btn" type="submit">Estimate Calories</button>
+            <p id="calorieResult" class="result"></p>
+          </form>
+        </article>
+      </div>
+    </section>
+
+    <section id="diet" class="section reveal">
+      <article class="card">
+        <h3><span class="material-symbols-rounded">restaurant_menu</span> Diet Advice + Daily Meal Suggestion</h3>
+        <div class="advice-chips" id="adviceChips"></div>
+        <div class="meal-grid" id="mealGrid"></div>
+      </article>
+    </section>
+
+    <section class="section reveal">
+      <div class="grid-two">
+        <article class="card">
+          <h3><span class="material-symbols-rounded">water_drop</span> Hydration & Habit Tracker</h3>
+          <div class="habit-actions">
+            <button id="drinkBtn" class="primary-btn">+1 Glass</button>
+            <button id="resetWaterBtn" class="ghost-btn">Reset</button>
+          </div>
+          <div class="habit-list">
+            <label><input type="checkbox" class="habit" value="Morning Stretch" />Morning Stretch</label>
+            <label><input type="checkbox" class="habit" value="Protein Intake" />Protein Intake</label>
+            <label><input type="checkbox" class="habit" value="Sleep 8h" />Sleep 8h</label>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3><span class="material-symbols-rounded">monitoring</span> Performance Insights</h3>
+          <canvas id="progressChart" width="460" height="250"></canvas>
+        </article>
+      </div>
+    </section>
+
+    <section class="section reveal">
+      <article class="card coach-card">
+        <img src="coach.svg" alt="Fitness coach avatar" />
+        <div>
+          <h3><span class="material-symbols-rounded">psychology</span> Coach Advice</h3>
+          <p id="coachMessage">Consistency beats intensity. Train smart, recover hard, and track weekly progress.</p>
+        </div>
+      </article>
     </section>
   </main>
 
   <footer>
-    <p>PWA + Offline-ready. Works on GitHub Pages without local server.</p>
+    <p>FitPulse Pro PWA • Designed for premium mobile UX • Analytics hidden from users</p>
   </footer>
 
   <script src="script.js"></script>
